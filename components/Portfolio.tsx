@@ -4,7 +4,9 @@ import MasonryGrid from "./MasonryGrid";
 export default async function Portfolio() {
   let works: Illustration[] = [];
   try {
-    works = await getIllustrations();
+    // Belt to the query's braces: one picture without a url must never take
+    // the whole page down with it.
+    works = (await getIllustrations()).filter((w) => w.imageUrl);
   } catch {
     // fallback: show nothing rather than crash
   }

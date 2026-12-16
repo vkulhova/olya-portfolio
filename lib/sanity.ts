@@ -267,7 +267,11 @@ export async function getSiteText(): Promise<SiteText> {
 
 export async function getIllustrations(): Promise<Illustration[]> {
   return sanityClient.fetch(
-    `*[_type == "illustration"] | order(order asc, _createdAt desc) {
+    // defined(image.asset): an upload that stalls in Studio leaves an
+    // illustration with no asset. Its null url made next/image throw, every
+    // rebuild of the page failed, and Vercel kept serving a 5-week-old page
+    // while new uploads never appeared (Nov–Dec 2026).
+    `*[_type == "illustration" && defined(image.asset)] | order(order asc, _createdAt desc) {
       _id,
       title,
       "imageUrl": image.asset->url,
